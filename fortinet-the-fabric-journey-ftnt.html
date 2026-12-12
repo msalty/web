@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The Fabric Journey</title>
-<meta name="claude:search" content="A cinematic, click-through 3D keynote about the Fortinet Security Fabric, from FortiOS and FortiGate out to SD-WAN, switching, wireless, NAC, remote access, FortiSASE, FortiAI-Assist, FortiAIGate and FortiAgent. It opens on a welcome card that explains the controls (or, at #intro, on a deliberately dull bullet slide), then flies through one continuous night-time world of glowing threads, with large serif statements, speaker notes and an overview. Also called a WebGL presentation or interactive deck.">
+<meta name="claude:search" content="A cinematic, click-through 3D keynote about the Fortinet Security Fabric, from FortiOS and FortiGate out to SD-WAN, switching, wireless, NAC, remote access, FortiSASE, FortiAI-Assist, FortiAIGate and FortiAgent. It opens on a welcome card that explains the controls and offers a looping autoplay mode (or, at #intro, on a deliberately dull bullet slide), then flies through one continuous night-time world of glowing threads, with large serif statements, speaker notes and an overview. Also called a WebGL presentation or interactive deck.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..500&display=swap" rel="stylesheet">
@@ -242,6 +242,14 @@ img.ic{width:2.6em;height:2.6em;vertical-align:middle;margin:-.6em .45em -.6em -
 #help b{font:500 13px "Geist Mono",monospace;color:var(--ice);font-weight:500}
 #toast{position:fixed;left:50%;bottom:44px;transform:translateX(-50%);z-index:31;padding:8px 16px;border-radius:6px;background:rgba(10,11,14,.9);font:14px Geist,sans-serif;opacity:0;transition:opacity .4s;pointer-events:none}
 #toast.on{opacity:1}
+#fade{position:fixed;inset:0;z-index:24;background:#000;opacity:0;pointer-events:none;transition:opacity 1.2s}
+#fade.on{opacity:1}
+#auto{position:fixed;left:50%;bottom:calc(var(--u)*1.7);transform:translateX(-50%);z-index:21;display:none;align-items:center;gap:10px;padding:5px 12px;border-radius:99px;background:rgba(10,11,14,.55);font:500 12px "Geist Mono",monospace;color:rgba(244,239,230,.7);pointer-events:none;transition:opacity .8s}
+#auto.on{display:flex}
+body.idle #auto{opacity:.45}
+#auto span::before{content:"";display:inline-block;width:6px;height:6px;margin-right:8px;border-radius:50%;background:var(--red);vertical-align:1px}
+#auto i{width:56px;height:2px;background:rgba(244,239,230,.18);border-radius:2px;overflow:hidden}
+#auto b{display:block;height:100%;background:rgba(244,239,230,.75);transform-origin:left;transform:scaleX(0)}
 #fail{position:fixed;inset:0;display:none;place-items:center;z-index:40;background:#000;color:#f4efe6;font:18px/1.5 Geist,sans-serif;text-align:center;padding:24px}
 </style>
 <div id="hud" class="off"><span id="hudl">Fortinet Security Fabric</span><span class="n" id="hudr">00 / 16</span></div>
@@ -250,9 +258,11 @@ img.ic{width:2.6em;height:2.6em;vertical-align:middle;margin:-.6em .45em -.6em -
 <div id="over" class="panel" role="dialog" aria-label="Overview"><h2>The Fabric Journey</h2><div class="g" id="overg"></div></div>
 <div id="help" class="panel" role="dialog" aria-label="Keys">
   <b>→ space click</b><span>next</span><b>← backspace</b><span>back</span><b>N</b><span>speaker notes</span><b>O</b><span>overview</span>
-  <b>F</b><span>full screen</span><b>B</b><span>text backing on or off</span><b>M</b><span>sound on or off</span><b>Q</b><span>quality</span><b>H</b><span>this help</span>
+  <b>F</b><span>full screen</span><b>B</b><span>text backing on or off</span><b>M</b><span>sound on or off</span><b>P</b><span>autoplay on a loop</span><b>Q</b><span>quality</span><b>H</b><span>this help</span>
 </div>
 <div id="toast"></div>
+<div id="fade"></div>
+<div id="auto" aria-live="polite"><span>Autoplay</span><i><b id="autobar"></b></i></div>
 <div id="fail"><div>This presentation needs WebGL, which this browser or device has switched off.<br>Try a current Chrome, Edge, Safari or Firefox on a desktop.</div></div>
 
 <style>
@@ -278,8 +288,11 @@ body.idle #gate,body.idle #gate *{cursor:auto!important}
 #gate button:hover{background:var(--red);box-shadow:0 0 0 6px rgba(232,57,44,.18),0 8px 30px rgba(218,41,28,.45)}
 #gate button:focus-visible{outline:2px solid var(--ice);outline-offset:3px}
 #gate button:active{transform:scale(.97)}
-#gate .fine{margin:0;max-width:60ch;font:400 14px/1.5 Geist,sans-serif;color:rgba(244,239,230,.6)}
-#gate .fine code{font:500 13px "Geist Mono",monospace;color:#ece6dc}
+#gate .fine{margin:0;flex:1 1 100%;max-width:70ch;font:400 14px/1.5 Geist,sans-serif;color:rgba(244,239,230,.6)}
+#gate .btns{display:flex;flex-wrap:wrap;gap:12px}
+#gate button.ghost{background:transparent;color:var(--ink);border:1px solid rgba(244,239,230,.35);box-shadow:none;font-weight:500}
+#gate button.ghost:hover{background:rgba(244,239,230,.08);border-color:var(--ink);box-shadow:none}
+#gate dd code,#gate .fine code{font:500 13px "Geist Mono",monospace;color:#ece6dc}
 </style>
 <div id="gate" role="dialog" aria-labelledby="gateT" aria-describedby="gateD">
   <div class="gw">
@@ -301,7 +314,7 @@ body.idle #gate,body.idle #gate *{cursor:auto!important}
         <h2>Find your way</h2>
         <dl>
           <dt><kbd>O</kbd><kbd>Esc</kbd></dt><dd>Overview of every chapter. Click one to fly there.</dd>
-          <dt>Ticks</dt><dd>The marks at the top right are the 16 layers. Click one to jump to it.</dd>
+          <dt>Ticks</dt><dd>The marks at the top right are FortiOS and its threads. Click one to jump to it.</dd>
           <dt><kbd>H</kbd><kbd>?</kbd></dt><dd>Show or hide the key reference at any time.</dd>
           <dt>Links</dt><dd>The address bar follows along, so any chapter can be bookmarked or shared.</dd>
         </dl>
@@ -312,12 +325,14 @@ body.idle #gate,body.idle #gate *{cursor:auto!important}
           <dt><kbd>N</kbd></dt><dd>Speaker notes for the current beat, along the bottom.</dd>
           <dt><kbd>F</kbd></dt><dd>Full screen. Best for presenting.</dd>
           <dt><kbd>M</kbd></dt><dd>Sound on or off.</dd>
+          <dt><kbd>P</kbd></dt><dd>Autoplay: plays every beat, holds, and loops. Link to <code>#autoplay</code> for a kiosk.</dd>
           <dt><kbd>B</kbd><kbd>Q</kbd></dt><dd>Text backing on or off; light quality for slower machines.</dd>
         </dl>
       </section>
     </div>
     <div class="go">
-      <button type="button" id="gateGo">Begin with FortiOS <span aria-hidden="true">→</span></button>
+      <div class="btns"><button type="button" id="gateGo">Begin with FortiOS <span aria-hidden="true">→</span></button>
+      <button type="button" id="gateAuto" class="ghost"><span aria-hidden="true">▶</span> Autoplay on a loop</button></div>
       <p class="fine">Prefer the full opening, which starts on a plain bullet slide? Press <kbd>Home</kbd>, or link to <code>#intro</code>.</p>
     </div>
   </div>
@@ -416,7 +431,7 @@ const CH=[
    'Skills: things the agents know how to do. Isolate a device. Reroute voice. Apply a virtual patch. Rotate a certificate.',
    'MCP: one plug for every tool you already run, ticketing, chat, cloud, identity. FortiAgent, over the whole Fabric.']},
  {id:'fabric',title:'One fabric',beats:3,fly:3.4,lift:.05,sfx:['swell','chime','resolve'],
-  notes:['(Let it pull back.) Sixteen layers.','One operating system.','One fabric.']},
+  notes:['(Let it pull back.) Many threads: every component we have visited, and many more we have not.','One core: FortiOS, the same operating system under all of it.','One fabric.']},
  {id:'questions',title:'Any questions?',beats:3,fly:1.5,sfx:[null,'select','type'],
   notes:['Back to the dull template. Let people think it is over.','(Press next and look at the screen, not at the room.)','Ask the Fabric. Leave it up while you take questions.']}
 ];
@@ -468,7 +483,7 @@ const TXT={
  fortiagent:[{b:0,at:.5,c:'big',t:'Finally, let it act.',w:40,until:1},{b:0,at:1.6,c:'sub',w:34,t:'Over the top of all of it.',until:1},
    {b:1,at:.3,c:'big',t:'Skills: what the agents know how to do.',w:44,until:2},
    {b:2,at:.3,c:'big',t:'MCP: one plug for every tool you run.',w:44},{b:2,at:1.4,c:'name',y:14,t:'FortiAgent'},{b:2,at:2,c:'sub',y:17.6,w:34,t:'Over the whole Fabric: working through FortiManager and FortiAnalyzer, extended with skills, connected by MCP.'}],
- fabric:[{b:0,at:1.4,c:'huge',x:6,y:36,w:80,t:'Sixteen layers.',until:1},{b:1,at:.2,c:'huge',x:6,y:36,w:80,t:'One operating system.',until:2},{b:2,at:.3,c:'huge',x:6,y:36,w:80,t:'One fabric.'},{b:2,at:1.8,c:'name',x:6.3,y:46.2,t:'Fortinet Security Fabric'}],
+ fabric:[{b:0,at:1.4,c:'huge',x:6,y:36,w:80,t:'Many threads.',until:1},{b:1,at:.2,c:'huge',x:6,y:36,w:80,t:'One core.',until:2},{b:2,at:.3,c:'huge',x:6,y:36,w:80,t:'One fabric.'},{b:2,at:1.8,c:'name',x:6.3,y:46.2,t:'Fortinet Security Fabric'}],
  questions:[]
 };
 
@@ -536,7 +551,8 @@ const BK={start:{},left:{},adv:{}};const bkey=(ch,b)=>ch*16+b;
 function beatClock(ch,b){if(S.ch===ch&&S.beat===b)return S.bt;const k=bkey(ch,b);
   if(ch<S.ch||(ch===S.ch&&b<S.beat)){const st=BK.start[k];if(st==null)return 99;const ad=BK.adv[k];return (S.t-st)+(ad!=null?1.4*(S.t-ad):0)}
   const L=BK.left[k];if(!L)return -99;return Math.min(L.bt,4.5)-2.4*(S.t-L.at)}
-function K(ch,b,a,c,e=E.io3){if(ch<S.ch-1)return 1;if(ch>S.ch+1)return 0;return e(clamp((beatClock(ch,b)-a)/(c-a)))}
+const KEND={};
+function K(ch,b,a,c,e=E.io3){const kk=bkey(ch,b);if(!(KEND[kk]>=c))KEND[kk]=c;if(ch<S.ch-1)return 1;if(ch>S.ch+1)return 0;return e(clamp((beatClock(ch,b)-a)/(c-a)))}
 function enterBeat(){const k=bkey(S.ch,S.beat);delete BK.left[k];delete BK.adv[k];BK.start[k]=S.t-S.bt}
 function advBeat(){BK.adv[bkey(S.ch,S.beat)]=S.t}
 function leaveBeat(){BK.left[bkey(S.ch,S.beat)]={at:S.t,bt:S.bt}}
@@ -1751,7 +1767,7 @@ function cameraUpdate(){
 /* ------------------------------------------------------------------ audio */
 /* Sound: soft and cinematic. Everything runs through a gentle low-pass and a long, quiet reverb; no square waves, no beeps. */
 const AU={ctx:null,on:true,master:null,dry:null,wet:null,drone:null,last:{}};
-function audioInit(){if(AU.ctx)return;try{const ctx=new (window.AudioContext||window.webkitAudioContext)();AU.ctx=ctx;
+function audioInit(){if(AU.ctx){if(AU.ctx.state==='suspended')AU.ctx.resume().catch(()=>{});return}try{const ctx=new (window.AudioContext||window.webkitAudioContext)();AU.ctx=ctx;
   const out=ctx.createGain();out.gain.value=.8;const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=5200;lp.Q.value=.4;const comp=ctx.createDynamicsCompressor();comp.threshold.value=-22;comp.ratio.value=3;
   out.connect(lp);lp.connect(comp);comp.connect(ctx.destination);
   const len=Math.floor(ctx.sampleRate*5.2),ir=ctx.createBuffer(2,len,ctx.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++){const t=i/len;d[i]=(Math.random()*2-1)*Math.pow(1-t,2.6)*(t<.004?t/.004:1)}}
@@ -1804,11 +1820,41 @@ function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');c
 /* #start: the welcome card, an alternate entry point that waits on the first beat of FortiOS */
 let WELCOME=false,ENTRY='start';const GATE_HASH='#start';
 function gateShow(){
+  autoStop(true);
   overOn=false;$('#over').classList.remove('on');helpOn=false;$('#help').classList.remove('on');
   goChapter(CH.findIndex(c=>c.id==='fortios'),0,true);
   WELCOME=true;const g=$('#gate');g.classList.remove('out');g.classList.add('on');
   try{if(location.hash!==GATE_HASH)history.replaceState(null,'',GATE_HASH)}catch(e){}
   setTimeout(()=>{if(WELCOME)$('#gateGo').focus({preventScroll:true})},50);
+}
+/* autoplay: wait for each beat's animations to finish, hold, advance; after the last beat, fade and loop back to FortiOS */
+const AUTO={on:false,hold:false,dwell:4,lock:null};
+const FIRST=()=>CH.findIndex(c=>c.id==='fortios');
+function beatSettle(){const c=CH[S.ch];let t=Math.max(3,KEND[bkey(S.ch,S.beat)]||0);
+  (TXT[c.id]||[]).forEach(x=>{if(x.b===S.beat)t=Math.max(t,x.at+1.8)});return Math.min(t,12)}
+function autoStart(){
+  audioInit();AUTO.on=true;$('#auto').classList.add('on');
+  try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(l=>AUTO.lock=l).catch(()=>{})}catch(e){}
+  if(WELCOME)gateGo();else if(S.ch===NCH-1)goChapter(FIRST());
+  try{history.replaceState(null,'','#autoplay')}catch(e){}
+  toast('Autoplay on. P to stop.');
+}
+function autoStop(quiet){
+  if(!AUTO.on)return;AUTO.on=false;AUTO.hold=false;$('#auto').classList.remove('on');$('#fade').classList.remove('on');
+  try{AUTO.lock&&AUTO.lock.release();AUTO.lock=null}catch(e){}
+  try{history.replaceState(null,'','#'+CH[S.ch].id)}catch(e){}
+  if(!quiet)toast('Autoplay off');
+}
+function autoTick(){
+  if(!AUTO.on||AUTO.hold||WELCOME||overOn)return;
+  const need=beatSettle()+AUTO.dwell+(S.ch===NCH-1&&S.beat===CH[S.ch].beats-1?4:0);
+  $('#autobar').style.transform=`scaleX(${clamp(S.bt/need).toFixed(3)})`;
+  if(S.bt<need)return;
+  if(S.ch===NCH-1&&S.beat===CH[S.ch].beats-1){
+    AUTO.hold=true;$('#fade').classList.add('on');
+    setTimeout(()=>{if(!AUTO.on)return;goChapter(FIRST(),0,true);
+      setTimeout(()=>{if(!AUTO.on)return;$('#fade').classList.remove('on');AUTO.hold=false;S.bt=0;enterBeat();const s=CH[S.ch].sfx&&CH[S.ch].sfx[0];if(s)sfx(s)},700)},1300);
+  }else next();
 }
 function gateHide(){if(!WELCOME)return;WELCOME=false;const g=$('#gate');g.classList.add('out');setTimeout(()=>{if(!WELCOME)g.classList.remove('on','out')},700)}
 function gateGo(){
@@ -1824,7 +1870,7 @@ function goChapter(j,beat=0,instant=false){
   if(j!==from&&!instant){S.fly={t0:S.t,dur:fd,p:camera.position.clone(),t:camTarget.clone(),fov:camera.fov,lift:CH[j].lift??.18,plant};sfx('whoosh',1)}
   if(instant)S.snap=true;S.ch=j;S.beat=beat;S.bt=(j!==from&&!instant)?-fd*.62:(beat>0?99:0);enterBeat();
   if(j!==from&&!instant&&beat===0){const s=CH[j].sfx&&CH[j].sfx[0];if(s)setTimeout(()=>sfx(s),Math.max(0,-S.bt*1000-300))}
-  try{const h='#'+CH[j].id;if(location.hash!==h)history.replaceState(null,'',h)}catch(e){}
+  try{const h=AUTO.on?'#autoplay':'#'+CH[j].id;if(location.hash!==h)history.replaceState(null,'',h)}catch(e){}
   ui();
 }
 function next(){if(WELCOME){gateGo();return}audioInit();advBeat();if(S.beat<CH[S.ch].beats-1){S.beat++;S.bt=0;enterBeat();const s=CH[S.ch].sfx&&CH[S.ch].sfx[S.beat];if(s)sfx(s);ui()}else if(S.ch<NCH-1)goChapter(S.ch+1);}
@@ -1832,16 +1878,17 @@ function prev(){if(WELCOME)return;if(ENTRY==='start'&&CH[S.ch].id==='fortios'&&S
 function ui(){
   const c=CH[S.ch];$('#hud').classList.toggle('off',S.ch===0||S.ch===NCH-1);$('#ticks').classList.toggle('off',S.ch===0||S.ch===NCH-1);
   $('#hudl').innerHTML=(c.layer?icon(LIC[c.layer-1]):icon('Fabric'))+'<span></span>';$('#hudl span').textContent=c.layer?'Fortinet Security Fabric · '+c.title:'Fortinet Security Fabric';
-  $('#hudr').textContent=c.layer?String(c.layer).padStart(2,'0')+' / '+L15.length:(S.ch===17?L15.length+' / '+L15.length:'');
+  $('#hudr').textContent=c.layer===1?'The core':c.layer?'Thread '+String(c.layer-1).padStart(2,'0')+' / '+(L15.length-1):(S.ch===17?'Woven together':'');
   [...$('#ticks').children].forEach((b,i)=>{const l=i+1;b.classList.toggle('cur',c.layer===l);b.classList.toggle('done',(c.layer||((S.ch>=17)?17:0))>l)});
   $('#notesp').textContent=(c.notes&&c.notes[S.beat])||'';$('#notesm').textContent=`${S.ch}/${NCH-1} · ${c.title} · beat ${S.beat+1}/${c.beats}`;
   [...$('#overg').children].forEach((b,i)=>b.setAttribute('aria-current',i===S.ch?'true':'false'));
 }
 {
-  const tk=$('#ticks');L15.forEach((n,i)=>{const b=document.createElement('button');b.title=String(i+1).padStart(2,'0')+' · '+n;b.setAttribute('aria-label',n);b.addEventListener('click',e=>{e.stopPropagation();audioInit();goChapter(CH.findIndex(c=>c.layer===i+1))});tk.appendChild(b)});
-  const og=$('#overg');CH.forEach((c,i)=>{const b=document.createElement('button');b.innerHTML=`${c.layer?icon(LIC[c.layer-1],'oic'):icon('Fabric','oic')}<b>${String(i).padStart(2,'0')}${c.layer?' · layer '+c.layer:''}</b><span></span>`;b.querySelector('span').textContent=c.title;b.addEventListener('click',e=>{e.stopPropagation();audioInit();overOn=false;$('#over').classList.remove('on');goChapter(i)});og.appendChild(b)});
+  const tk=$('#ticks');L15.forEach((n,i)=>{const b=document.createElement('button');b.title=(i?'Thread '+String(i).padStart(2,'0'):'The core')+' · '+n;b.setAttribute('aria-label',n);b.addEventListener('click',e=>{e.stopPropagation();audioInit();goChapter(CH.findIndex(c=>c.layer===i+1))});tk.appendChild(b)});
+  const og=$('#overg');CH.forEach((c,i)=>{const b=document.createElement('button');b.innerHTML=`${c.layer?icon(LIC[c.layer-1],'oic'):icon('Fabric','oic')}<b>${String(i).padStart(2,'0')}${c.layer===1?' · the core':c.layer?' · thread '+(c.layer-1):''}</b><span></span>`;b.querySelector('span').textContent=c.title;b.addEventListener('click',e=>{e.stopPropagation();audioInit();overOn=false;$('#over').classList.remove('on');goChapter(i)});og.appendChild(b)});
 }
 $('#gateGo').addEventListener('click',e=>{e.stopPropagation();gateGo()});
+$('#gateAuto').addEventListener('click',e=>{e.stopPropagation();autoStart()});
 addEventListener('keydown',e=>{
   if(e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key;
   if(overOn&&k==='Escape'){overOn=false;$('#over').classList.remove('on');return}
@@ -1851,6 +1898,7 @@ addEventListener('keydown',e=>{
   else if(k==='n'||k==='N'){notesOn=!notesOn;$('#notes').classList.toggle('on',notesOn)}
   else if(k==='o'||k==='O'||(k==='Escape'&&!overOn)){overOn=!overOn;$('#over').classList.toggle('on',overOn)}
   else if(k==='h'||k==='H'||k==='?'){helpOn=!helpOn;$('#help').classList.toggle('on',helpOn)}
+  else if(k==='p'||k==='P'){AUTO.on?autoStop():autoStart()}
   else if(k==='m'||k==='M'){audioInit();AU.on=!AU.on;toast(AU.on?'Sound on':'Sound off')}
   else if(k==='b'||k==='B'){GLASS=!GLASS;toast(GLASS?'Text backing on':'Text backing off')}
   else if(k==='q'||k==='Q'){quality=quality?0:1;resize();toast(quality?'Full quality':'Light quality')}
@@ -1861,22 +1909,22 @@ addEventListener('pointerdown',e=>{downX=e.clientX;downY=e.clientY});
 addEventListener('pointerup',e=>{if(e.target.closest('.panel,#ticks,#gate button'))return;if(Math.hypot(e.clientX-downX,e.clientY-downY)>12){if(e.clientX-downX>40)prev();else if(downX-e.clientX>40)next();return}
   if(e.clientX<innerWidth*.12)prev();else next()});
 let idleT=0;addEventListener('pointermove',e=>{S.mouse.x=e.clientX/innerWidth*2-1;S.mouse.y=-(e.clientY/innerHeight*2-1);document.body.classList.remove('idle');idleT=0});
-addEventListener('hashchange',()=>{if(location.hash===GATE_HASH){if(!WELCOME)gateShow();return}const i=CH.findIndex(c=>'#'+c.id===location.hash);if(i>=0&&i!==S.ch)goChapter(i)});
+addEventListener('hashchange',()=>{if(location.hash==='#autoplay'){if(!AUTO.on)autoStart();return}if(location.hash===GATE_HASH){if(!WELCOME)gateShow();return}const i=CH.findIndex(c=>'#'+c.id===location.hash);if(i>=0&&i!==S.ch)goChapter(i)});
 
 /* ------------------------------------------------------------------ loop */
 buildFortiGate();
 scene.traverse(o=>{const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>{if(m&&m.isMeshStandardMaterial&&!m.userData.keepEnv)m.envMapIntensity=.18})});
 resize();
 if(document.fonts&&document.fonts.load){Promise.all(['600 74px Geist','500 26px Geist','600 46px Geist','500 18px "Geist Mono"'].map(f=>document.fonts.load(f))).then(()=>texRedraw.forEach(f=>f())).catch(()=>{})}
-{const i=CH.findIndex(c=>'#'+c.id===location.hash);if(i===0){ENTRY='intro';try{history.replaceState(null,'','#intro')}catch(e){}}else if(i>0)goChapter(i,0,true);else gateShow()}
+if(location.hash==='#autoplay'){goChapter(FIRST(),0,true);autoStart()}else{const i=CH.findIndex(c=>'#'+c.id===location.hash);if(i===0){ENTRY='intro';try{history.replaceState(null,'','#intro')}catch(e){}}else if(i>0)goChapter(i,0,true);else gateShow()}
 ui();
 let lastT=performance.now(),fpsAcc=0,fpsN=0,autoQ=true;
 function frame(now){
-  const dt=Math.min(.1,(now-lastT)/1000);lastT=now;S.t+=dt;S.dt=dt;S.bt=WELCOME?0:S.bt+dt;idleT+=dt;if(idleT>2.5)document.body.classList.add('idle');
+  const dt=clamp((now-lastT)/1000,0,.1);lastT=now;S.t+=dt;S.dt=dt;S.bt=(WELCOME||AUTO.hold)?0:S.bt+dt;idleT+=dt;if(idleT>2.5)document.body.classList.add('idle');
   G.uTime.value=S.t;
   cameraUpdate();
   for(const s of SYS)s.update();
-  slidesUpdate();textUpdate();placeLabels();labelFade();placeSels();droneUpdate();
+  autoTick();slidesUpdate();textUpdate();placeLabels();labelFade();placeSels();droneUpdate();
   renderer.setRenderTarget(rtMain);renderer.clear();renderer.render(scene,camera);
   mBright.uniforms.tA.value=rtMain.texture;mBright.uniforms.uTh.value=.9;pass(mBright,rB[0][0]);
   for(let l=0;l<3;l++){const [a,b]=rB[l];if(l>0){mCopy.uniforms.tA.value=rB[l-1][0].texture;pass(mCopy,a)}
@@ -1888,7 +1936,7 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.__deck={S,goChapter,CH,next,prev};
+window.__deck={S,goChapter,CH,next,prev,AUTO,beatSettle};
 }
 </script>
 </body>
