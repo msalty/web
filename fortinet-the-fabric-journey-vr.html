@@ -291,6 +291,10 @@ body.idle #gate,body.idle #gate *{cursor:auto!important}
 #gate .fine{margin:0;flex:1 1 100%;max-width:70ch;font:400 14px/1.5 Geist,sans-serif;color:rgba(244,239,230,.6)}
 #gate .btns{display:flex;flex-wrap:wrap;gap:12px}
 #gate button.ghost{background:transparent;color:var(--ink);border:1px solid rgba(244,239,230,.35);box-shadow:none;font-weight:500}
+#gate .go [role=group]{flex-basis:100%;gap:4px}
+#gate [aria-pressed]{padding:10px 18px;font-size:16px}
+#gate button[aria-pressed=true]{background:rgba(174,224,255,.13);border-color:var(--ice);color:var(--ice)}
+#gate button[aria-pressed=true]::before{content:"✓  "}
 #gate button.ghost:hover{background:rgba(244,239,230,.08);border-color:var(--ink);box-shadow:none}
 #gate dd code,body.vr #stage *,body.vr .slide,body.vr .slide *{transition:none!important;animation:none!important}
 body.vr #stage *{transform:none!important;filter:none!important}
@@ -302,7 +306,7 @@ body.vr #stage .w{opacity:1!important}
   <div class="gw">
     <p class="kick">Fortinet Security Fabric · Virtual reality</p>
     <h1 id="gateT">The Fabric <em>Journey</em> in VR</h1>
-    <p class="lede" id="gateD">Step inside the talk. Open this page in the Meta Quest Browser, press Enter VR and put the headset on. The statements float in front of you, the products hang in the world where they live, and each beat is a quick fade to a new view, so it stays comfortable seated or standing.</p>
+    <p class="lede" id="gateD">Choose a viewing mode in Meta Quest Browser, then enter VR. Comfort fades between viewpoints. Full motion flies through the scene and may cause motion sickness. Press A in VR to switch modes.</p>
     <div class="rule"></div>
     <div class="cols">
       <section>
@@ -317,7 +321,7 @@ body.vr #stage .w{opacity:1!important}
       <section>
         <h2>Find your way</h2>
         <dl>
-          <dt><kbd>A</kbd></dt><dd>Menu: every chapter, plus autoplay, notes, sound and Exit VR. Point and pull the trigger.</dd>
+          <dt><kbd>A</kbd></dt><dd>Open the menu to change chapters, motion, autoplay, notes or sound, or to exit VR. Point and pull the trigger.</dd>
           <dt><kbd>B</kbd></dt><dd>Autoplay on a loop, on or off.</dd>
           <dt>Exit</dt><dd>Exit VR in the menu, or the headset&rsquo;s own Meta button.</dd>
         </dl>
@@ -332,6 +336,10 @@ body.vr #stage .w{opacity:1!important}
       </section>
     </div>
     <div class="go">
+      <div class="btns" role="group" aria-label="VR camera motion">
+        <button type="button" class="ghost" id="comfort" aria-pressed="true">Comfort</button>
+        <button type="button" class="ghost" id="flight" aria-pressed="false">Full motion</button>
+      </div>
       <div class="btns"><button type="button" id="vrGo" disabled>Enter VR <span aria-hidden="true">→</span></button>
       <button type="button" id="vrAuto" class="ghost" disabled><span aria-hidden="true">▶</span> Autoplay in VR</button>
       <button type="button" id="gateGo" class="ghost">Preview on this screen</button>
@@ -649,12 +657,23 @@ const SYS=[];
   for(let i=0;i<N;i++){const u=r()*2-1,a=r()*6.283,s=Math.sqrt(1-u*u);const y=Math.abs(u)*.95+.02;const R=3600;st.P.set([Math.cos(a)*s*R,y*R,Math.sin(a)*s*R],i*3);const b=.25+.9*Math.pow(r(),6);const w=r();st.C.set([b*(1-.1*w),b*(.95),b*(1+.15*w)],i*3);st.Z[i]=5+r()*7;st.A[i]=.8}
   st.dirty();st.m.uniforms.uFog=({value:0});st.obj.renderOrder=-9;scene.add(st.obj);
   const ground=new T.Mesh(new T.PlaneGeometry(6000,6000),new T.ShaderMaterial({extensions:{derivatives:true},
-    uniforms:{uFog:G.uFog,uGrid:{value:1},uPools:{value:[0,1,2,3,4].map(()=>new T.Vector4())},uPoolC:{value:[0,1,2,3,4].map(()=>new T.Vector3())}},
+    uniforms:{uClock:G.uTime,uFog:G.uFog,uGrid:{value:1},uPools:{value:[0,1,2,3,4].map(()=>new T.Vector4())},uPoolC:{value:[0,1,2,3,4].map(()=>new T.Vector3())}},
     vertexShader:'varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
-    fragmentShader:`uniform float uFog,uGrid;uniform vec4 uPools[5];uniform vec3 uPoolC[5];varying vec3 vW;
+    fragmentShader:`uniform float uClock,uFog,uGrid;uniform vec4 uPools[5];uniform vec3 uPoolC[5];varying vec3 vW;
      float gl(vec2 p,float s){vec2 q=p/s;vec2 f=abs(fract(q-.5)-.5);vec2 w=fwidth(q);vec2 l=1.-smoothstep(w*.5,w*1.5,f);return max(l.x,l.y)*(1.-smoothstep(.2,.6,max(w.x,w.y)));}
      void main(){float d=distance(vW,cameraPosition);vec3 c=vec3(.006,.0065,.008);
       c+=vec3(.05,.055,.065)*gl(vW.xz,1.)*exp(-d/18.)*uGrid;c+=vec3(.05,.055,.065)*gl(vW.xz,10.)*exp(-d/160.)*uGrid*.8;
+      // World-space packet lanes and illuminated junctions fade before subpixel aliasing.
+      vec2 cell=vW.xz*.5;
+      vec2 fw=max(fwidth(cell),vec2(.0001));
+      vec2 gap=abs(fract(cell+.5)-.5);
+      float lane=1.-smoothstep(.002,.006+fw.y,gap.y);
+      float packet=fract(cell.x*.16-uClock*.18+floor(cell.y+.5)*.618);
+      float tail=smoothstep(.72,.99,packet)*(1.-smoothstep(.985,1.,packet));
+      float node=1.-smoothstep(.008,.022+max(fw.x,fw.y),length(gap));
+      float detail=(1.-smoothstep(.025,.12,max(fw.x,fw.y)))*exp(-d/36.)*uGrid;
+      c+=detail*(vec3(.065,.19,.32)*node+vec3(.48,.075,.035)*lane*tail);
+      c+=vec3(.03,.055,.085)*gl(vW.xz,100.)*exp(-d/750.)*uGrid;
       for(int i=0;i<5;i++){vec4 P=uPools[i];vec2 q=vW.xz-P.xy;c+=uPoolC[i]*exp(-dot(q,q)/(P.z*P.z))*P.w;}
       c=mix(c,vec3(.020,.022,.030),1.-exp(-d*uFog*.9));gl_FragColor=vec4(c,1.);}`}));
   ground.rotation.x=-Math.PI/2;ground.renderOrder=-5;scene.add(ground);
@@ -694,18 +713,19 @@ const CANOPY={};
 
 /* ------------------------------------------------------------------ atmosphere: drifting motes, scaled to the shot */
 {
-  const N=520,g=new T.BufferGeometry(),P=new Float32Array(N*3),Sd=new Float32Array(N);const r=rng(5);
+  const N=760,g=new T.BufferGeometry(),P=new Float32Array(N*3),Sd=new Float32Array(N);const r=rng(5);
   for(let i=0;i<N;i++){P.set([r()*2-1,r()*2-1,r()*2-1],i*3);Sd[i]=r()}
   g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('aSeed',new T.BufferAttribute(Sd,1));
   const U={uC:{value:V()},uS:{value:10},uTime:G.uTime,uPx:G.uPx,uA:{value:1}};
   const m=new T.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,blending:T.AdditiveBlending,
     vertexShader:`attribute float aSeed;uniform vec3 uC;uniform float uS,uTime,uPx,uA;varying float vA;
       void main(){vec3 q=position+vec3(sin(uTime*.05+aSeed*40.),uTime*.012*(.5+aSeed),cos(uTime*.04+aSeed*20.))*.35;q=mod(q+1.,2.)-1.;
-        vec4 mv=modelViewMatrix*vec4(uC+q*uS,1.);gl_Position=projectionMatrix*mv;float d=max(-mv.z,.001);float s=uS*.0016*(.6+aSeed)*uPx/d;
-        vA=uA*(.25+.5*aSeed)*smoothstep(uS*1.4,uS*.2,d)*smoothstep(0.,uS*.06,d)*(.6+.4*sin(uTime*(.5+aSeed)+aSeed*30.));gl_PointSize=clamp(s,1.,7.);}`,
-    fragmentShader:'varying float vA;void main(){vec2 p=gl_PointCoord*2.-1.;float r=dot(p,p);if(r>1.)discard;gl_FragColor=vec4(vec3(1.,.86,.74)*exp(-r*3.)*vA*.5,1.);}'});
+        float layer=step(.7,aSeed);
+        vec4 mv=modelViewMatrix*vec4(uC+q*uS*(1.+layer*.95),1.);gl_Position=projectionMatrix*mv;float d=max(-mv.z,.001);float s=uS*.0016*(.6+aSeed)*uPx/d;
+        vA=uA*(.25+.5*aSeed)*(1.-smoothstep(uS*.3,uS*2.6,d))*smoothstep(uS*.18,uS*.6,d)*(.6+.4*sin(uTime*(.5+aSeed)+aSeed*30.));gl_PointSize=clamp(s,1.,7.);}`,
+    fragmentShader:'varying float vA;void main(){vec2 p=gl_PointCoord*2.-1.;float r=dot(p,p);if(r>1.)discard;gl_FragColor=vec4(mix(vec3(.32,.68,1.),vec3(1.,.54,.29),step(.55,vA))*(exp(-r*4.)+.65*exp(-r*20.))*vA*.42,1.);}'});
   const pts=new T.Points(g,m);pts.frustumCulled=false;scene.add(pts);
-  SYS.push({update(){U.uC.value.copy(camTarget);U.uS.value=Math.max(2,EYE.p.distanceTo(camTarget)*.7);U.uA.value=S.ch===0||S.ch===NCH-1?0:1}});
+  SYS.push({update(){U.uC.value.copy(camTarget);U.uS.value=Math.max(2,(VR.on?VR.P:EYE.p).distanceTo(camTarget)*.7);U.uA.value=S.ch===0||S.ch===NCH-1?0:1}});
 }
 
 /* ------------------------------------------------------------------ the map: land, sites, hubs */
@@ -880,8 +900,8 @@ function buildFortiGate(){
     const up=inB0?E.io2(clamp((bt-1.5)/.75)):0,down=inB0?E.io3(clamp((bt-2.35)/1.85)):1;const wv=inB0?up*(1-down):0;
     const sw=inB0?K(2,0,.2,1.9,E.out3):1,fl=wv,fade=inB0?1-K(2,0,2.15,2.4):0;FLASH.w=wv*.96;
     const la=inB0?Math.min(sw,fade):0;logo.visible=streak.visible=halo.obj.visible=la>.002||fl>.002;
-    logo.position.copy(LP);logo.quaternion.copy(EYE.q);logo.scale.setScalar(lerp(.7,1.25,sw)*(1+.35*up));logoM.color.setScalar(.9+2.2*up+.5*sw);logoM.opacity=la;
-    streak.position.copy(LP);streak.quaternion.copy(EYE.q);streakM.uniforms.uA.value=up*(1-down)*1.2;streak.scale.set(.5+1.6*up,1+.6*up,1);
+    logo.position.copy(LP);VR.on?logo.lookAt(VR.P):logo.quaternion.copy(EYE.q);logo.scale.setScalar(lerp(.7,1.25,sw)*(1+.35*up));logoM.color.setScalar(.9+2.2*up+.5*sw);logoM.opacity=la;
+    streak.position.copy(LP);streak.quaternion.copy(logo.quaternion);streakM.uniforms.uA.value=up*(1-down)*1.2;streak.scale.set(.5+1.6*up,1+.6*up,1);
     halo.obj.position.copy(LP);halo.m.uniforms.uOpacity.value=Math.max(sw*.35*(1-fade),fl*1.2);halo.Z[0]=3+9*fl;halo.dirty();
     FLASH.v=fl*1.2;body.scale.setScalar(inB0?lerp(.992,1,K(2,0,2.25,4.2,E.out3)):1);
     if(inB0&&prevBt<.2&&bt>=.2)sfx('swell',1);if(inB0&&prevBt<1.2&&bt>=1.2)sfx('flare',1);prevBt=inB0?bt:-9;
@@ -1873,7 +1893,7 @@ function goChapter(j,beat=0,instant=false){
   j=clamp(j,0,NCH-1);const from=S.ch;
   const plant=j===6&&from===5&&!instant,fd=plant?4.6:(CH[j].fly||2.4);
   if(j!==from&&!instant){S.fly={t0:S.t,dur:fd,p:camera.position.clone(),t:camTarget.clone(),fov:camera.fov,lift:CH[j].lift??.18,plant};sfx('whoosh',1)}
-  if(instant)S.snap=true;S.ch=j;S.beat=beat;S.bt=(j!==from&&!instant)?-fd*.62:(beat>0?99:0);enterBeat();
+  if(instant){S.snap=true;S.fly=null}S.ch=j;S.beat=beat;S.bt=(j!==from&&!instant)?-fd*.62:(beat>0?99:0);enterBeat();
   if(j!==from&&!instant&&beat===0){const s=CH[j].sfx&&CH[j].sfx[0];if(s)setTimeout(()=>sfx(s),Math.max(0,-S.bt*1000-300))}
   try{const h=AUTO.on?'#autoplay':'#'+CH[j].id;if(location.hash!==h)history.replaceState(null,'',h)}catch(e){}
   ui();
@@ -1895,7 +1915,7 @@ function ui(){
 $('#gateGo').addEventListener('click',e=>{e.stopPropagation();gateGo()});
 $('#gateAuto').addEventListener('click',e=>{e.stopPropagation();autoStart()});
 addEventListener('keydown',e=>{
-  if(e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key;
+  if((WELCOME&&e.target.closest?.('#gate button')&&[' ','Enter'].includes(e.key))||e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key;
   if(overOn&&k==='Escape'){overOn=false;$('#over').classList.remove('on');return}
   if(['ArrowRight','ArrowDown',' ','PageDown','Enter'].includes(k)){e.preventDefault();if(!overOn)next()}
   else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k)){e.preventDefault();if(!overOn)prev()}
@@ -1920,7 +1940,7 @@ addEventListener('hashchange',()=>{if(location.hash==='#autoplay'){if(!AUTO.on)a
    The same world, rendered straight to the headset. What the desktop deck draws as HTML on top of the picture
    (statements, panels, callouts) is painted from that HTML into textures and floated in the world.
    Comfort: no camera flights; each beat fades out, jumps to its settled framing, and fades back in. */
-const VR={on:false,session:null,rig:new T.Group(),k:.62,dist:2.4,stageW:3.1,maxEl:.6,
+const VR={on:false,session:null,rig:new T.Group(),motion:false,k:.62,dist:2.4,stageW:3.1,maxEl:.6,
   fade:0,tele:null,key:'',hp:V(),P:V(),force:false,menu:false,notes:false,want:null,pad:{},hover:-1,tick:0,toastT:0};
 G.uVR={value:0};
 scene.add(VR.rig);VR.rig.add(camera);
@@ -2018,6 +2038,20 @@ function stagePaint(){
 function stageAnimate(dt){const k=1-Math.exp(-dt*(4.5));for(const v of vBlocks.values()){v.a+=(v.ta-v.a)*k;v.mesh.visible=v.a>.01&&!!v.mesh.material.map;v.mesh.material.opacity=v.a;if(v.y!=null)v.mesh.position.y=v.y-(1-v.a)*.025}}
 
 /* ---------------------------------------------------------------- callouts pinned to 3D points */
+// Plane pivots preserve each CSS label's anchor without per-eye sprite rotation.
+function anchoredQuad(tex,order){
+  const q=uiQuad(tex,order);scene.add(q);
+  const pivot=new T.Vector2(.5,.5);
+  q.setPivot=(x,y)=>{
+    q.geometry.translate(pivot.x-x,pivot.y-y,0);
+    pivot.set(x,y);
+  };
+  return q;
+}
+function anchorAt(q,pos){
+  q.position.copy(pos);
+  q.lookAt(VR.P);
+}
 const vLabs=new Map();const ANGU=.0155;/* radians per stage unit of label size */
 function labelSync(dt){
   const u=stageU(),k=1-Math.exp(-dt*7);
@@ -2025,11 +2059,11 @@ function labelSync(dt){
     L.da=(L.da||0)+(L.a-(L.da||0))*k;
     if(L.da<.01){if(v)v.spr.visible=false;continue}
     if(L.el.style.display==='none'||!L.shown){L.el.style.display='block';L.shown=true}
-    if(!v){const m=new T.SpriteMaterial({transparent:true,depthTest:false,depthWrite:false,toneMapped:false});m.userData.noVR=1;const spr=new T.Sprite(m);spr.renderOrder=880;scene.add(spr);v={spr,sig:'',w:1,h:1};vLabs.set(L,v)}
+    if(!v){const spr=anchoredQuad(null,880);v={spr,sig:'',w:1,h:1};vLabs.set(L,v)}
     const sig=L.el.innerHTML;if(sig!==v.sig){v.sig=sig;const inner=L.el.firstChild;const pad=8;const p=paintEl(inner,{pad,sc:3,shadow:5});const A=L.el.getBoundingClientRect();
       const old=v.spr.material.map;v.spr.material.map=texOf(p.c);v.spr.material.needsUpdate=true;if(old)old.dispose();
-      v.w=p.w/u;v.h=p.h/u;v.spr.center.set(-(p.ox-A.left)/p.w,1+(p.oy-A.top)/p.h)}
-    const d=EYE.p.distanceTo(L.pos);v.spr.position.copy(L.pos);v.spr.scale.set(v.w*ANGU*d,v.h*ANGU*d,1);v.spr.material.opacity=Math.min(1,L.da);v.spr.visible=true}
+      v.w=p.w/u;v.h=p.h/u;v.spr.setPivot(-(p.ox-A.left)/p.w,1+(p.oy-A.top)/p.h)}
+    const d=VR.P.distanceTo(L.pos);anchorAt(v.spr,L.pos);v.spr.scale.set(v.w*ANGU*d,v.h*ANGU*d,1);v.spr.material.opacity=Math.min(1,L.da);v.spr.visible=true}
 }
 /* the blue selection boxes pinned to objects */
 const vSels=new Map();
@@ -2039,8 +2073,8 @@ function selSync(dt){const k=1-Math.exp(-dt*7);
     if(!v){const red=s.el.classList.contains('red'),tag=s.el.querySelector('.tag').textContent;const c=document.createElement('canvas');c.width=512;c.height=560;const x=c.getContext('2d');const col=red?'#e8392c':'#2b5cff';
       x.strokeStyle=col;x.lineWidth=5;x.strokeRect(14,14,484,420);[[14,14],[256,14],[498,14],[14,224],[498,224],[14,434],[256,434],[498,434]].forEach(([a,b])=>{x.fillStyle='#fff';x.fillRect(a-9,b-9,18,18);x.strokeRect(a-9,b-9,18,18)});
       x.font='500 34px Geist, sans-serif';const tw=x.measureText(tag).width;x.fillStyle=col;rrect(x,12,452,tw+32,52,4);x.fill();x.fillStyle=red?'#1a0705':'#fff';x.fillText(tag,28,490);
-      const m=new T.SpriteMaterial({map:texOf(c),transparent:true,depthTest:false,depthWrite:false,toneMapped:false});m.userData.noVR=1;const spr=new T.Sprite(m);spr.renderOrder=885;spr.center.set(.5,1-224/560);scene.add(spr);v={spr};vSels.set(s,v)}
-    const kk=2*s.r*1.15/484;v.spr.position.copy(s.pos);v.spr.scale.set(512*kk,560*kk,1);v.spr.material.opacity=s.da;v.spr.visible=true}}
+      const spr=anchoredQuad(texOf(c),885);spr.setPivot(.5,1-224/560);v={spr};vSels.set(s,v)}
+    const kk=2*s.r*1.15/484;anchorAt(v.spr,s.pos);v.spr.scale.set(512*kk,560*kk,1);v.spr.material.opacity=s.da;v.spr.visible=true}}
 
 /* ---------------------------------------------------------------- small canvases: status line, toast, notes, cards, menu */
 function canvasQuad(w,h,order,mw){const c=document.createElement('canvas');c.width=w;c.height=h;const q=uiQuad(texOf(c),order);q.scale.set(mw,mw*h/w,1);q.userData.c=c;return q}
@@ -2089,22 +2123,23 @@ const vMenu=canvasQuad(1800,1100,980,1.8);vMenu.visible=false;VR.rig.add(vMenu);
 const MIMG={};function mimg(k){if(!IC[k])return null;if(!MIMG[k]){const i=new Image();i.onload=()=>{if(VR.menu)menuPaint(true)};i.src=IC[k];MIMG[k]=i}return MIMG[k].complete?MIMG[k]:null}
 let menuTiles=[];
 function menuItems(){const it=[];for(let i=1;i<NCH;i++){const c=CH[i];it.push({kind:'ch',i,title:c.title,sub:c.layer===1?'the core':c.layer?'thread '+(c.layer-1):(i===NCH-1?'close':'finale'),icon:c.layer?(LIC[c.layer-1]==='FortiAgent'?'FortiAgentW':LIC[c.layer-1]):'Fabric'})}
-  it.push({kind:'act',id:'auto',title:AUTO.on?'Stop autoplay':'Autoplay on a loop'},{kind:'act',id:'notes',title:VR.notes?'Hide notes':'Speaker notes'},{kind:'act',id:'sound',title:AU.on?'Sound off':'Sound on'},{kind:'act',id:'center',title:'Recenter'},{kind:'act',id:'exit',title:'Exit VR'});return it}
+  it.push({kind:'act',id:'auto',title:AUTO.on?'Stop autoplay':'Autoplay on a loop'},{kind:'act',id:'notes',title:VR.notes?'Hide notes':'Speaker notes'},{kind:'act',id:'sound',title:AU.on?'Sound off':'Sound on'},{kind:'act',id:'motion',title:VR.motion?'Use comfort':'Use full motion'},{kind:'act',id:'center',title:'Recenter'},{kind:'act',id:'exit',title:'Exit VR'});return it}
 function menuPaint(force){const c=vMenu.userData.c,x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);
   x.fillStyle='rgba(8,9,12,.95)';rrect(x,0,0,c.width,c.height,40);x.fill();x.strokeStyle='rgba(244,239,230,.14)';x.lineWidth=3;rrect(x,2,2,c.width-4,c.height-4,40);x.stroke();
   x.font='400 64px Newsreader, Georgia, serif';x.fillStyle='#f4efe6';x.fillText('The Fabric Journey',70,110);
   x.font='500 26px "Geist Mono", monospace';x.fillStyle='rgba(244,239,230,.5)';x.textAlign='right';x.fillText('POINT AND PULL THE TRIGGER  ·  A TO CLOSE',c.width-70,104);x.textAlign='left';
   menuTiles=[];const items=menuItems();const cols=6,gw=(c.width-140-5*18)/cols,gh=200;
   items.forEach((it,n)=>{let X,Y,W,H;if(it.kind==='ch'){const k=n;X=70+(k%cols)*(gw+18);Y=160+Math.floor(k/cols)*(gh+18);W=gw;H=gh}
-    else{const k=n-(NCH-1);const aw=(c.width-140-4*18)/5;X=70+k*(aw+18);Y=160+3*(gh+18)+20;W=aw;H=110}
+    else{const k=n-(NCH-1);const aw=gw;X=70+k*(aw+18);Y=160+3*(gh+18)+20;W=aw;H=110}
     menuTiles.push({X,Y,W,H,it});const hov=VR.hover===menuTiles.length-1,cur=it.kind==='ch'&&it.i===S.ch&&!WELCOME;
     x.fillStyle=hov?'rgba(174,224,255,.14)':'rgba(255,255,255,.03)';rrect(x,X,Y,W,H,16);x.fill();x.lineWidth=hov?4:2;x.strokeStyle=hov?'#aee0ff':cur?'#e8392c':'rgba(244,239,230,.16)';rrect(x,X,Y,W,H,16);x.stroke();
     if(it.kind==='ch'){const im=mimg(it.icon);if(im)x.drawImage(im,X+22,Y+22,64,64);x.font='500 22px "Geist Mono", monospace';x.fillStyle='rgba(244,239,230,.5)';x.fillText(String(it.i).padStart(2,'0')+' · '+it.sub,X+22,Y+122);
       x.font='500 30px Geist, sans-serif';x.fillStyle='#f2ede4';fit(x,it.title,W-44).slice(0,2).forEach((l,j)=>x.fillText(l,X+22,Y+162+j*34))}
-    else{x.font='500 32px Geist, sans-serif';x.fillStyle=it.id==='exit'?'#ff8a7e':'#f2ede4';x.textAlign='center';x.fillText(it.title,X+W/2,Y+H/2+11);x.textAlign='left'}});
+    else{x.font='500 32px Geist, sans-serif';x.fillStyle=it.id==='exit'?'#ff8a7e':'#f2ede4';x.textAlign='center';x.fillText(it.title,X+W/2,Y+H/2+11,W-24);x.textAlign='left'}});
   vMenu.material.map.needsUpdate=true}
 function menuAct(it){
   if(it.kind==='ch'){menuToggle(false);if(WELCOME)gateHide();ENTRY='start';goChapter(it.i);return}
+  if(it.id==='motion'){menuToggle(false);setMotion(!VR.motion);return}
   if(it.id==='auto')AUTO.on?autoStop():autoStart();else if(it.id==='notes')notesToggle();else if(it.id==='sound')soundToggle();else if(it.id==='center'){VR.force=true;menuToggle(false)}else if(it.id==='exit'){VR.session&&VR.session.end()}
   if(VR.menu)menuPaint()}
 function placeInFront(obj,d,dy=0){const hp=camera.position,yaw=new T.Euler().setFromQuaternion(camera.quaternion,'YXZ').y;obj.position.set(hp.x-Math.sin(yaw)*d,hp.y+dy,hp.z-Math.cos(yaw)*d);obj.rotation.set(0,yaw,0)}
@@ -2142,22 +2177,62 @@ function vrInput(){const s=VR.session;if(!s)return;
 /* ---------------------------------------------------------------- where you stand: each beat's settled framing, reached by a fade */
 const vFade=new T.Mesh(new T.SphereGeometry(.4,16,12),new T.MeshBasicMaterial({color:0,transparent:true,opacity:0,side:T.BackSide,depthTest:false,depthWrite:false}));vFade.material.userData.noVR=1;vFade.renderOrder=999;camera.add(vFade);
 function settledPose(){const bt=S.bt;S.bt=99;const p=CH[S.ch].cam();S.bt=bt;return p}
-function vrTarget(){const raw=settledPose();const t=raw.t.clone();const d=raw.p.clone().sub(t).multiplyScalar(VR.k);
+function vrTarget(raw=settledPose()){const t=raw.t.clone();const d=raw.p.clone().sub(t).multiplyScalar(VR.k);
   const hz=Math.hypot(d.x,d.z),L=d.length(),el=Math.atan2(d.y,hz);
   if(el>VR.maxEl){const ny=Math.sin(VR.maxEl)*L,nh=Math.cos(VR.maxEl)*L;if(hz>1e-3){d.x*=nh/hz;d.z*=nh/hz}else{d.x=0;d.z=nh}d.y=ny}
   const p=t.clone().add(d);return{p,t,yaw:Math.atan2(-(t.x-p.x),-(t.z-p.z)),d:L}}
-function vrApply(tg){const hp=camera.position.clone(),hyaw=new T.Euler().setFromQuaternion(camera.quaternion,'YXZ').y;
-  VR.rig.rotation.set(0,tg.yaw-hyaw,0);VR.rig.position.copy(tg.p).sub(hp.clone().applyAxisAngle(V(0,1,0),tg.yaw-hyaw));VR.hp.copy(hp);VR.P.copy(tg.p);VR.cur=tg;
-  vStage.position.set(hp.x-Math.sin(hyaw)*VR.dist,hp.y-.08,hp.z-Math.cos(hyaw)*VR.dist);vStage.rotation.set(0,hyaw,0);
-  if(WELCOME){placeInFront(vCard,2.1,.02)}if(VR.menu)placeInFront(vMenu,1.7,-.12)}
+// Sample tracking space only on entry or explicit recenter. Leave the XR camera to WebXR.
+function vrApply(tg){
+  if(!VR.cur||VR.force){
+    VR.hp.copy(camera.position);
+    VR.heading=new T.Euler().setFromQuaternion(camera.quaternion,'YXZ').y;
+    placeInFront(vStage,VR.dist,-.08);
+    placeInFront(vCard,2.1,.02);
+    VR.force=false;
+  }
+  VR.rig.rotation.set(0,tg.yaw-VR.heading,0);
+  VR.rig.position.copy(VR.hp).applyQuaternion(VR.rig.quaternion).negate().add(tg.p);
+  VR.P.copy(tg.p);VR.cur=tg;
+}
+// Interpolate around the subject. Log distance spans appliance closeups and the world map.
+function flightPose(dt,key){
+  const raw=CH[S.ch].cam(),offset=raw.p.clone().sub(raw.t);
+  const phase=S.t*.16;
+  offset.applyAxisAngle(V(0,1,0),.28*Math.sin(phase));
+  offset.multiplyScalar(1+.07*Math.sin(phase*1.5));
+  offset.y+=offset.length()*.05*Math.sin(phase*.8);
+  raw.p.copy(raw.t).add(offset);
+  const end=vrTarget(raw);
+  if(!VR.cur||VR.force||AUTO.hold){VR.flight=null;VR.key=key;vrApply(end);return}
+  if(key!==VR.key){
+    VR.key=key;
+    VR.flight={start:VR.cur,elapsed:0,duration:Math.max(2.8,S.fly?.dur||0)};
+  }
+  const path=VR.flight,a=path?path.start:VR.cur;
+  const u=path?clamp((path.elapsed+=dt)/path.duration):1;
+  const k=path?E.io2(u):1-Math.exp(-dt*5);
+  if(u===1)VR.flight=null;
+  const t=a.t.clone().lerp(end.t,k);
+  const delta=end.yaw-a.yaw;
+  const yaw=a.yaw+Math.atan2(Math.sin(delta),Math.cos(delta))*k;
+  const elevation=q=>Math.atan2(q.p.y-q.t.y,Math.hypot(q.p.x-q.t.x,q.p.z-q.t.z));
+  const el=lerp(elevation(a),elevation(end),k);
+  const d=Math.exp(lerp(Math.log(a.d),Math.log(end.d),k))*(1+.22*Math.sin(Math.PI*k)*(path?1:0));
+  const h=d*Math.cos(el);
+  const p=V(h*Math.sin(yaw),d*Math.sin(el),h*Math.cos(yaw)).add(t);
+  vrApply({p,t,yaw,d});
+}
 function vrPose(dt){
   const xc=renderer.xr.getCamera(camera);
   const key=S.ch+':'+S.beat+':'+(WELCOME?1:0);VR.recheck=(VR.recheck||0)+dt;
   /* on a new beat, and twice a second after it (earlier beats' clocks may still be running), jump if the settled view has moved */
-  if((key!==VR.key||VR.force||VR.recheck>.5)&&!VR.tele){VR.recheck=0;const tg=vrTarget();const c=VR.cur;const fresh=key!==VR.key||VR.force;
+  if(VR.motion&&!WELCOME){
+    VR.tele=null;
+    flightPose(dt,key);
+  }else if((key!==VR.key||VR.force||VR.recheck>.5)&&!VR.tele){VR.recheck=0;const tg=vrTarget();const c=VR.cur;const fresh=key!==VR.key||VR.force;
     const dp=c?tg.p.distanceTo(c.p):1e9,dy=c?Math.abs(((tg.yaw-c.yaw+Math.PI*3)%(Math.PI*2))-Math.PI):9;
     const moved=!c||VR.force||(fresh?(dp>Math.max(.25,c.d*.04)||dy>.14):(dp>Math.max(.6,c.d*.12)||dy>.26));
-    VR.key=key;if(moved){if(!c)vrApply(tg);else VR.tele={tg,ph:0}}VR.force=false}
+    VR.key=key;if(moved){if(!c)vrApply(tg);else VR.tele={tg,ph:0}}}
   let f=0;if(VR.tele){const T0=VR.tele;T0.ph+=dt;if(T0.ph<.22)f=T0.ph/.22;else{if(!T0.done){T0.done=true;T0.tg=vrTarget();vrApply(T0.tg)}f=1-(T0.ph-.22)/.38;if(f<=0){VR.tele=null;f=0}}}
   const fl=FLASH.w||0;vFade.material.color.setScalar(fl>f?1:0);vFade.material.opacity=Math.max(f,AUTO.hold?1:0,fl*.55);vFade.visible=vFade.material.opacity>.003;
   const d=VR.cur?VR.cur.d:20;camTarget.copy(VR.cur?VR.cur.t:camTarget);G.uFog.value=1.1/(d*1.6+30);
@@ -2183,19 +2258,30 @@ async function vrEnter(auto){
   audioInit();vrPatchAll();
   await renderer.xr.setSession(s);VR.session=s;VR.on=true;G.uVR.value=1;document.body.classList.add('vr');
   overOn=false;$('#over').classList.remove('on');helpOn=false;$('#help').classList.remove('on');
-  VR.key='';VR.cur=null;VR.tele=null;VR.menu=false;vMenu.visible=false;statusSig='';notesSig='';
+  S.fly=null;VR.force=false;VR.key='';VR.cur=null;VR.tele=null;VR.menu=false;vMenu.visible=false;statusSig='';notesSig='';
   for(const [r,v] of vBlocks){vStage.remove(v.mesh);if(v.mesh.material.map)v.mesh.material.map.dispose()}vBlocks.clear();
   cardPaint();
   if(auto)autoStart();else{ENTRY='start';gateShow()}
   s.addEventListener('end',vrExit);
 }
 function vrExit(){
-  VR.on=false;VR.session=null;G.uVR.value=0;document.body.classList.remove('vr');VR.menu=false;vMenu.visible=false;vCard.visible=false;vStage.visible=false;vNotes.visible=false;
+  S.fly=null;VR.on=false;VR.session=null;G.uVR.value=0;document.body.classList.remove('vr');VR.menu=false;vMenu.visible=false;vCard.visible=false;vStage.visible=false;vNotes.visible=false;
   for(const v of vLabs.values())v.spr.visible=false;for(const v of vSels.values())v.spr.visible=false;
   VR.rig.position.set(0,0,0);VR.rig.rotation.set(0,0,0);vFade.visible=false;S.snap=true;CAM.p=null;resize();
   if(WELCOME)gateShow();
 }
 async function vrSupport(){try{return !!(navigator.xr&&await navigator.xr.isSessionSupported('immersive-vr'))}catch(e){return false}}
+function setMotion(on){
+  VR.motion=on;
+  $('#comfort').setAttribute('aria-pressed',String(!on));
+  $('#flight').setAttribute('aria-pressed',String(on));
+  if(VR.on){
+    VR.tele=null;VR.key='';VR.flight=null;
+    vrToast(on?'Full motion':'Comfort');
+  }
+}
+for(const id of ['comfort','flight'])$('#'+id).onclick=()=>setMotion(id==='flight');
+setMotion(new URLSearchParams(location.search).get('motion')==='full');
 vrSupport().then(ok=>{const b=$('#vrGo'),a=$('#vrAuto'),n=$('#vrNote');if(ok){b.disabled=false;a.disabled=false;n.textContent='Headset ready. Put it on after you press Enter VR.'}
   else{b.disabled=true;a.disabled=true;b.textContent='VR not available here';n.textContent='Open this page in the Meta Quest Browser (over https) to enter VR. Until then it plays here as the regular deck.'}});
 $('#vrGo').addEventListener('click',e=>{e.stopPropagation();vrEnter(false)});
