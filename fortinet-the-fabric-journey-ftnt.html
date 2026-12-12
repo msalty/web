@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>The Fabric Journey</title>
-<meta name="claude:search" content="A cinematic, click-through 3D keynote about the Fortinet Security Fabric, from FortiOS and FortiGate out to SD-WAN, switching, wireless, NAC, remote access, FortiSASE, FortiAI-Assist, FortiAIGate and FortiAgent. It opens on a deliberately dull bullet slide, then flies through one continuous night-time world of glowing threads, with large serif statements, speaker notes and an overview. Also called a WebGL presentation or interactive deck.">
+<meta name="claude:search" content="A cinematic, click-through 3D keynote about the Fortinet Security Fabric, from FortiOS and FortiGate out to SD-WAN, switching, wireless, NAC, remote access, FortiSASE, FortiAI-Assist, FortiAIGate and FortiAgent. It opens on a welcome card that explains the controls (or, at #intro, on a deliberately dull bullet slide), then flies through one continuous night-time world of glowing threads, with large serif statements, speaker notes and an overview. Also called a WebGL presentation or interactive deck.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..500&display=swap" rel="stylesheet">
@@ -140,6 +140,8 @@ img.ic{width:2.6em;height:2.6em;vertical-align:middle;margin:-.6em .45em -.6em -
 .lab.right img.ic{width:3.4em;height:3.4em}
 .lab.thr img.ic{width:2.7em;height:2.7em;margin:-.8em .5em -.8em 0}
 .lab.thr img.ic.tr{margin:-.8em 0 -.8em .5em}
+.lab.core>div{display:flex;align-items:center;gap:.55em;font:600 max(18px,calc(var(--u)*1.6))/1 Geist,sans-serif;color:#fff;text-shadow:0 0 18px rgba(255,74,58,.75),0 0 4px #000}
+.lab.core img.ic{width:2.6em;height:2.6em;margin:0;border-color:rgba(232,57,44,.6);box-shadow:0 0 22px rgba(218,41,28,.55),0 0 0 3px rgba(0,0,0,.25)}
 .lab.card img.ic{width:3em;height:3em;margin:-.8em .5em -.8em -.2em}
 .lab.up>div{transform:translate(-50%,-140%)}
 #hud #hudl{display:flex;align-items:center;gap:.2em}
@@ -316,7 +318,7 @@ body.idle #gate,body.idle #gate *{cursor:auto!important}
     </div>
     <div class="go">
       <button type="button" id="gateGo">Begin with FortiOS <span aria-hidden="true">→</span></button>
-      <p class="fine">Bookmark this page to start here every time: it skips the opening slide and goes straight to FortiOS. For the full opening, press <kbd>Home</kbd>.</p>
+      <p class="fine">Prefer the full opening, which starts on a plain bullet slide? Press <kbd>Home</kbd>, or link to <code>#intro</code>.</p>
     </div>
   </div>
 </div>
@@ -348,13 +350,13 @@ const NAMEIC={'SD-Branch':'SDBranch','FortiOS':'FortiOS','FortiGate Rugged':'For
 const nameIcon=t=>{for(const k of Object.keys(NAMEIC))if(t===k||t.startsWith(k+' '))return NAMEIC[k];return null};
 const L15=['FortiOS','FortiGate','NGFW · IPS · web filter','AI security','OT security','Secure SD-WAN','SD-Branch · switching','Wireless access','NAC','Remote access','FortiSASE','AI-native security','FortiAI-Assist','FortiAIGate','FortiManager · FortiAnalyzer','FortiAgent'];
 const CH=[
- {id:'overview',title:'Overview',beats:3,sfx:[null,'select','collapse'],
+ {id:'intro',title:'Opening slide',beats:3,sfx:[null,'select','collapse'],
   notes:['Open on the slide everyone has seen a hundred times. Sixteen bullets, two columns, Arial. Let it sit for a breath.',
    '(Press next.) Select all of it.',
    'One platform. Those sixteen bullets are not sixteen things: they are one platform, with AI-native security woven seamlessly throughout. Let’s start where the thread starts.']},
  {id:'fortios',title:'FortiOS',layer:1,beats:2,fly:3.2,sfx:['chime','spread'],
   notes:['It starts with one operating system. FortiOS. Before it is a firewall or a switch controller or a cloud service, it is this: one codebase, one set of ideas about policy.',
-   'Watch where the threads go. Every layer we are about to visit connects back to this point. That is the whole talk in one picture: sixteen layers, one thread each, one centre.']},
+   'Watch where the threads go. (Let them land.) Not products: a platform. Every component we are about to visit is a thread woven into the Fortinet Security Fabric, and every thread runs back to FortiOS at its core. And this is only a small sampling of what the Fabric offers.']},
  {id:'fortigate',title:'FortiGate',layer:2,beats:5,fly:2.4,sfx:[null,'print','swell','weave','chime'],
   notes:['Give FortiOS a body. (Let the logo swell and flare.) FortiGate.',
    'Open it up. Fortinet has been building its own security chips for more than 20 years: the first FortiGate shipped in May 2002 with ASIC acceleration. Then network and content processors, then SoCs like SP5 that put CPU, network and content processing on one chip, and in July 2026 Fortinet and Intel announced SP6, to be built on Intel 4. Most firewalls push every packet through general-purpose CPUs. FortiGate uses Fortinet’s own security processors. The network processor, NP7, fast-paths established sessions without touching the CPU. The content processor, CP9 or CP10, offloads inspection and encryption. The CPU sets policy for each new session and stays free for everything else.',
@@ -422,9 +424,9 @@ const NCH=CH.length;
 
 /* statements per chapter: b = beat, at = seconds into the beat, until = beat it leaves on */
 const TXT={
- overview:[{b:2,at:1.9,c:'huge center',x:0,y:21,w:83.3,t:'One platform.',until:3},{b:2,at:3.0,c:'sub center',x:20,y:31.5,w:50,t:'AI-native security, woven seamlessly throughout.'}],
+ intro:[{b:2,at:1.9,c:'huge center',x:0,y:21,w:83.3,t:'One platform.',until:3},{b:2,at:3.0,c:'sub center',x:20,y:31.5,w:50,t:'AI-native security, woven seamlessly throughout.'}],
  fortios:[{b:0,at:.4,c:'big',t:'It starts with one operating system.',w:44,until:1},{b:0,at:1.6,c:'name',y:19.6,t:'FortiOS',until:1},
-   {b:1,at:.3,c:'big',t:'Every layer that follows connects back to it.',w:50},{b:1,at:1.5,c:'sub',y:19.8,w:40,t:'Sixteen layers. One thread each. One centre.'}],
+   {b:1,at:.3,c:'big',t:'Not products. A platform.',w:50},{b:1,at:1.5,c:'sub',y:14.4,w:34,t:'Every component is a thread, woven into the Fortinet Security Fabric. FortiOS is its core.'},{b:1,at:3.2,c:'cap',x:6.1,y:20.2,w:34,t:'A small sampling of what the Fabric offers.'}],
  fortigate:[{b:0,at:3.6,c:'big',t:'Give FortiOS a body.',w:44,until:1},{b:0,at:4.5,c:'name',y:13.6,t:'FortiGate',until:1},
    {b:1,at:.3,c:'big',t:'Custom silicon inside.',w:44,until:2},{b:1,at:1.1,c:'sub',w:32,t:'More than 20 years of FortiASIC advancement, since the first FortiGate in 2002.',until:2},
    {b:2,at:.3,c:'big',t:'More than half the world’s firewalls are FortiGates.',w:40,until:3},{b:2,at:1.2,c:'cap',x:6.1,y:48.6,w:46,t:'Source: 650 Group, global firewall unit shipments, as cited by Fortinet.',until:3},
@@ -711,14 +713,14 @@ const MAP={dots:[],hubs:[],B:null,H:V(-17,0,47),O:V(19,0,-12)};
   const wire=new T.LineSegments(new T.EdgesGeometry(new T.IcosahedronGeometry(.36,1)),wireM);g.add(wire);
   const rings=[];[[.55,.3,0],[.72,-.5,.6],[.9,.9,-.4]].forEach(([R,tx,tz],k)=>{const n=150,p=makePoints(n);for(let i=0;i<n;i++){const a=i/n*6.283;p.P.set([Math.cos(a)*R,0,Math.sin(a)*R],i*3);const hot=(i%9===0)?1:0;p.C.set(hot?[2.4,.5,.4]:[1.1,1,.95],i*3);p.Z[i]=hot?.05:.022;p.A[i]=hot?1:.55+.4*Math.sin(i*1.7)}p.dirty();const rg=new T.Group();rg.rotation.set(tx,0,tz);rg.add(p.obj);g.add(rg);rings.push({rg,p,s:(k%2?-1:1)*(.35+k*.12)})});
   const halo=makePoints(2);halo.P.set([0,0,0,0,0,0]);halo.C.set([1,.25,.18,1,.85,.8]);halo.Z.set([3.2,.9]);halo.A.set([.35,.8]);halo.dirty();g.add(halo.obj);
-  /* fifteen threads, one per layer of the talk */
+  /* FortiOS is the core; every other component is a thread out of it, to two columns of callouts (eight right, seven left) */
   const thr=[],tl=[];
-  /* sixteen threads fan out to two columns of callouts: layers 1–8 on the right, 9–16 on the left, each on its own row */
-  for(let i=0;i<L15.length;i++){const right=i<8,row=right?i:i-8;
-    const end=right?V(5.2,-1.25,-3.9+row*1.12):V(-4.5,-1.25,-.9+row*.74);
+  const coreL=label(icon('FortiOS')+'<span>FortiOS</span>','core');coreL.end=V(0,2.1,0);
+  for(let i=1;i<L15.length;i++){const j=i-1,right=j<8,row=right?j:j-8;
+    const end=right?V(5.2,-1.25,-3.9+row*1.12):V(-4.5,-1.25,-.53+row*.74);
     const mid=end.clone().multiplyScalar(.45).add(V(0,.5,0));
-    const m=threadMat(i<1?[2.4,.5,.4]:[1.15,.95,.9],{base:.5,gain:2,freq:3,speed:-.6});const tb=tube(new T.QuadraticBezierCurve3(V(),mid,end),.0075,m,48,5);g.add(tb);thr.push(m);
-    const txt='<span>'+String(i+1).padStart(2,'0')+'  '+L15[i]+'</span>';const ik=LIC[i]==='FortiAgent'?'FortiAgentW':LIC[i];
+    const m=threadMat([1.15,.95,.9],{base:.5,gain:2,freq:3,speed:-.6});const tb=tube(new T.QuadraticBezierCurve3(V(),mid,end),.0075,m,48,5);g.add(tb);thr.push(m);
+    const txt='<span>'+L15[i]+'</span>';const ik=LIC[i]==='FortiAgent'?'FortiAgentW':LIC[i];
     const L=label(right?icon(ik)+txt:txt+icon(ik,'ic tr'),right?'right thr':'left thr');L.end=end;tl.push(L)}
   SYS.push({update(){
     const descend=K(2,0,-1.3,.3,E.io3),printDone=K(2,0,-.2,.5);
@@ -732,6 +734,7 @@ const MAP={dots:[],hubs:[],B:null,H:V(-17,0,47),O:V(19,0,-12)};
     const tA=(1-K(2,0,-1.6,-.2));
     thr.forEach((m,i)=>{const rv=K(1,1,.15+i*.07,1.5+i*.07,E.out3);m.uniforms.uReveal.value=rv;m.uniforms.uOpacity.value=a*tA*(rv>0?1:0)});
     tl.forEach((L,i)=>{L.pos.copy(L.end).multiplyScalar(g.scale.x).add(g.position);L.a=K(1,1,.9+i*.07,1.6+i*.07)*tA});
+    coreL.pos.copy(coreL.end).multiplyScalar(g.scale.x).add(g.position);coreL.a=K(1,1,.1,.9)*tA;
   }});
 }
 
@@ -1799,7 +1802,7 @@ let dKey='';function droneUpdate(){if(!AU.drone)return;const k=S.ch+'|'+AU.on;if
 let notesOn=false,overOn=false,helpOn=false;
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('on'),1400)}
 /* #start: the welcome card, an alternate entry point that waits on the first beat of FortiOS */
-let WELCOME=false;const GATE_HASH='#start';
+let WELCOME=false,ENTRY='start';const GATE_HASH='#start';
 function gateShow(){
   overOn=false;$('#over').classList.remove('on');helpOn=false;$('#help').classList.remove('on');
   goChapter(CH.findIndex(c=>c.id==='fortios'),0,true);
@@ -1825,7 +1828,7 @@ function goChapter(j,beat=0,instant=false){
   ui();
 }
 function next(){if(WELCOME){gateGo();return}audioInit();advBeat();if(S.beat<CH[S.ch].beats-1){S.beat++;S.bt=0;enterBeat();const s=CH[S.ch].sfx&&CH[S.ch].sfx[S.beat];if(s)sfx(s);ui()}else if(S.ch<NCH-1)goChapter(S.ch+1);}
-function prev(){if(WELCOME)return;audioInit();leaveBeat();if(S.beat>0){S.beat--;S.bt=99;enterBeat();ui()}else if(S.ch>0){const j=S.ch-1;goChapter(j,CH[j].beats-1);S.bt=99;enterBeat()}}
+function prev(){if(WELCOME)return;if(ENTRY==='start'&&CH[S.ch].id==='fortios'&&S.beat===0){gateShow();return}audioInit();leaveBeat();if(S.beat>0){S.beat--;S.bt=99;enterBeat();ui()}else if(S.ch>0){const j=S.ch-1;goChapter(j,CH[j].beats-1);S.bt=99;enterBeat()}}
 function ui(){
   const c=CH[S.ch];$('#hud').classList.toggle('off',S.ch===0||S.ch===NCH-1);$('#ticks').classList.toggle('off',S.ch===0||S.ch===NCH-1);
   $('#hudl').innerHTML=(c.layer?icon(LIC[c.layer-1]):icon('Fabric'))+'<span></span>';$('#hudl span').textContent=c.layer?'Fortinet Security Fabric · '+c.title:'Fortinet Security Fabric';
@@ -1844,7 +1847,7 @@ addEventListener('keydown',e=>{
   if(overOn&&k==='Escape'){overOn=false;$('#over').classList.remove('on');return}
   if(['ArrowRight','ArrowDown',' ','PageDown','Enter'].includes(k)){e.preventDefault();if(!overOn)next()}
   else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k)){e.preventDefault();if(!overOn)prev()}
-  else if(k==='Home')goChapter(0,0,false);else if(k==='End')goChapter(NCH-1);
+  else if(k==='Home'){ENTRY='intro';goChapter(0,0,false)}else if(k==='End')goChapter(NCH-1);
   else if(k==='n'||k==='N'){notesOn=!notesOn;$('#notes').classList.toggle('on',notesOn)}
   else if(k==='o'||k==='O'||(k==='Escape'&&!overOn)){overOn=!overOn;$('#over').classList.toggle('on',overOn)}
   else if(k==='h'||k==='H'||k==='?'){helpOn=!helpOn;$('#help').classList.toggle('on',helpOn)}
@@ -1865,7 +1868,7 @@ buildFortiGate();
 scene.traverse(o=>{const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>{if(m&&m.isMeshStandardMaterial&&!m.userData.keepEnv)m.envMapIntensity=.18})});
 resize();
 if(document.fonts&&document.fonts.load){Promise.all(['600 74px Geist','500 26px Geist','600 46px Geist','500 18px "Geist Mono"'].map(f=>document.fonts.load(f))).then(()=>texRedraw.forEach(f=>f())).catch(()=>{})}
-if(location.hash===GATE_HASH)gateShow();else{const i=CH.findIndex(c=>'#'+c.id===location.hash);if(i>0)goChapter(i,0,true)}
+{const i=CH.findIndex(c=>'#'+c.id===location.hash);if(i===0){ENTRY='intro';try{history.replaceState(null,'','#intro')}catch(e){}}else if(i>0)goChapter(i,0,true);else gateShow()}
 ui();
 let lastT=performance.now(),fpsAcc=0,fpsN=0,autoQ=true;
 function frame(now){
